@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BD Training Need Analysis — Dashboard</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--primary:#1a56a0;--text:#1e2329;--muted:#6b7280;--border:#e2e5ea;--yes:#dcfce7;--yes-t:#166534;--no:#fee2e2;--no-t:#991b1b;--some:#fef3c7;--some-t:#92400e;--r:10px;--sh:0 2px 8px rgba(0,0,0,.07);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── LOGIN SCREEN ── */
+#loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#1a56a0 0%,#1e3a6e 100%);}
+.lc{background:#fff;border-radius:16px;padding:36px 40px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center;}
+.llogo{font-size:32px;margin-bottom:6px;}
+.ltitle{font-size:20px;font-weight:700;color:#1a56a0;margin-bottom:4px;}
+.lsub{font-size:12px;color:#6b7280;margin-bottom:24px;}
+.lfield{text-align:left;margin-bottom:14px;}
+.lfield label{font-size:12px;font-weight:600;color:#374151;display:block;margin-bottom:4px;}
+.lfield input{width:100%;padding:10px 13px;border:1.5px solid #e2e5ea;border-radius:8px;font-size:14px;outline:none;transition:border .2s;}
+.lfield input:focus{border-color:#1a56a0;}
+.lbtn{width:100%;padding:11px;background:#1a56a0;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s;margin-top:4px;}
+.lbtn:hover{background:#1446a0;}
+.lerr{background:#fee2e2;color:#991b1b;border-radius:7px;padding:8px 12px;font-size:12px;margin-top:10px;display:none;}
+.lhint{font-size:11px;color:#9ca3af;margin-top:16px;}
+
+/* ── MAIN APP (hidden until login) ── */
+#app{display:none;}
+.hdr{background:var(--primary);color:#fff;padding:11px 18px;display:flex;align-items:flex-start;gap:10px;}
+.logo{font-size:17px;font-weight:700;}.sub{font-size:11px;opacity:.8;margin-top:1px;}
+.fbtns{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.fb{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:none;text-decoration:none;transition:all .15s;}
+.fb-a{background:#fff;color:var(--primary);}.fb-a:hover{background:#e8f0fe;}
+.fb-e{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);}.fb-e:hover{background:rgba(255,255,255,.25);}
+.hr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.ld{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pl 2s infinite;display:inline-block;margin-right:3px;}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.5}}
+.btn{padding:7px 12px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s;}
+.bp{background:var(--primary);color:#fff;}.bp:hover{background:#1446a0;}
+.bo{background:#fff;color:var(--primary);border:1.5px solid var(--primary);}.bo:hover{background:#eef2ff;}
+.bd2{background:#fff;color:#dc2626;border:1.5px solid #dc2626;}.bd2:hover{background:#fff5f5;}
+.bg{background:#16a34a;color:#fff;}.bg:hover{background:#15803d;}
+.bs{padding:5px 10px;font-size:11px;}
+.lay{display:flex;min-height:calc(100vh - 60px);}
+.sb{width:200px;background:var(--card);border-right:1px solid var(--border);padding:11px 0;flex-shrink:0;display:flex;flex-direction:column;}
+.mn{flex:1;padding:18px 22px;overflow-y:auto;}
+.ns{padding:5px 12px 3px;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.ni{display:flex;align-items:center;gap:7px;padding:8px 13px;font-size:13px;cursor:pointer;border-left:3px solid transparent;transition:all .15s;color:var(--text);}
+.ni:hover{background:#f0f4ff;color:var(--primary);}
+.ni.active{background:#e8f0fe;color:var(--primary);border-left-color:var(--primary);font-weight:600;}
+.nc{margin-left:auto;background:var(--primary);color:#fff;font-size:10px;padding:2px 6px;border-radius:99px;}
+.sbb{margin-top:auto;padding:10px 12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:5px;}
+/* settings */
+.sw{max-width:600px;}
+.sc{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);margin-bottom:12px;overflow:hidden;}
+.sh2{background:#f8f9fb;padding:9px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.sht{display:flex;align-items:center;gap:7px;}
+.si{font-size:15px;}.st{font-size:13px;font-weight:600;}.ss{font-size:10px;color:var(--muted);margin-top:1px;}
+.sp{padding:12px 14px;}
+.fl{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px;display:flex;align-items:center;gap:5px;}
+.cd{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;}
+.dd{width:7px;height:7px;border-radius:50%;background:#d1d5db;display:inline-block;}
+.fr{display:flex;gap:6px;align-items:center;}
+.fr input{flex:1;padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:12px;outline:none;transition:border .2s;font-family:inherit;}
+.fr input:focus{border-color:var(--primary);}
+.fr input.ok{border-color:#22c55e;background:#f0fdf4;}
+.fn{font-size:10px;color:var(--muted);margin-top:3px;}
+.pl2{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:600;}
+.pl-ok{background:#dcfce7;color:#166534;}.pl-no{background:#f3f4f6;color:#6b7280;}
+/* stats */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin-bottom:16px;}
+.sk{background:var(--card);border-radius:var(--r);padding:11px 13px;box-shadow:var(--sh);border:1px solid var(--border);}
+.sl{font-size:10px;color:var(--muted);margin-bottom:3px;}
+.sv{font-size:24px;font-weight:700;color:var(--primary);}
+.ssb{font-size:10px;color:var(--muted);margin-top:1px;}
+.ttl{font-size:16px;font-weight:700;margin-bottom:14px;}
+.sumg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:13px;}
+.sumc{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);padding:13px 15px;}
+.sumc h4{font-size:11px;color:var(--muted);margin-bottom:10px;font-weight:600;}
+.br{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:11px;}
+.bl{width:55px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;}
+.bt{flex:1;height:7px;background:#e5e7eb;border-radius:99px;overflow:hidden;}
+.bf{height:100%;border-radius:99px;transition:width .5s;}
+.bf.y{background:#22c55e;}.bf.n{background:#ef4444;}.bf.s{background:#f59e0b;}
+.bp2{width:24px;text-align:right;font-size:10px;color:var(--muted);}
+/* table */
+.tw{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);overflow:hidden;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{background:#f8f9fb;padding:9px 11px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--border);}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#f7f9ff;}
+td{padding:9px 11px;vertical-align:top;}
+/* response card */
+.rc{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);margin-bottom:12px;overflow:hidden;}
+.rh{padding:12px 15px;background:linear-gradient(135deg,var(--primary) 0%,#2563eb 100%);color:#fff;display:flex;align-items:center;gap:10px;}
+.av{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;}
+.rn{font-size:14px;font-weight:600;}.rm{font-size:11px;opacity:.8;margin-top:1px;}
+.rb{margin-left:auto;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:99px;font-size:11px;}
+.rbdy{padding:13px 15px;}
+.qi{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:9px;}
+.qs{font-size:10px;font-weight:700;color:var(--primary);background:#eef2ff;padding:4px 11px;letter-spacing:.3px;text-transform:uppercase;}
+.qq{font-size:11px;padding:8px 11px 2px;color:var(--muted);font-weight:500;}
+.qa{font-size:12px;padding:2px 11px 8px;color:var(--text);}
+.bg2{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;}
+.by{background:var(--yes);color:var(--yes-t);}.bn{background:var(--no);color:var(--no-t);}.bso{background:var(--some);color:var(--some-t);}
+.fp{display:inline-block;background:#e0f2fe;color:#0369a1;border-radius:99px;padding:2px 8px;font-size:11px;margin:2px;}
+.pt{display:inline-block;background:#ede9fe;color:#6d28d9;border-radius:6px;padding:2px 8px;font-size:11px;margin:2px;}
+/* search */
+.srch{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.srch input{flex:1;min-width:200px;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;transition:border .2s;}
+.srch input:focus{border-color:var(--primary);}
+.bk{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--primary);cursor:pointer;margin-bottom:12px;font-weight:600;}
+.bk:hover{text-decoration:underline;}
+.emp{text-align:center;padding:50px 20px;color:var(--muted);}
+.ic{font-size:40px;margin-bottom:10px;}
+/* password change */
+.pw-form{background:var(--card);border-radius:var(--r);padding:16px;border:1px solid var(--border);max-width:380px;}
+.pw-form input{width:100%;padding:8px 11px;border:1.5px solid var(--border);border-radius:7px;font-size:13px;margin-bottom:8px;outline:none;}
+.pw-form input:focus{border-color:var(--primary);}
+@media(max-width:640px){.sb{display:none;}.mn{padding:14px;}}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div id="loginScreen">
+  <div class="lc">
+    <div class="llogo">🏗️</div>
+    <div class="ltitle">Building Doctor</div>
+    <div class="lsub">Training Need Analysis Dashboard<br>உள்நுழைய Password தேவை</div>
+    <div class="lfield">
+      <label>Username</label>
+      <input type="text" id="lusr" placeholder="admin" onkeydown="if(event.key==='Enter')document.getElementById('lpwd').focus()"/>
+    </div>
+    <div class="lfield">
+      <label>Password</label>
+      <input type="password" id="lpwd" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="lbtn" onclick="doLogin()">Login →</button>
+    <div class="lerr" id="lerr">❌ Incorrect username or password</div>
+    <div class="lhint">Powered by Building Doctor TNA System</div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="app">
+  <!-- Header -->
+  <div class="hdr" id="hdrEl">
+    <div style="flex:1">
+      <div class="logo">🏗 Building Doctor</div>
+      <div class="sub">Month-End Training Need Analysis — Dashboard</div>
+      <div class="fbtns" id="fbtns"></div>
+    </div>
+    <div class="hr">
+      <div style="font-size:11px;opacity:.8"><span class="ld"></span>Live</div>
+      <button class="btn bs" style="background:rgba(255,255,255,.15);color:#fff;font-size:11px" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- Layout -->
+  <div class="lay">
+    <!-- Sidebar -->
+    <div class="sb">
+      <div class="ns">Views</div>
+      <div class="ni active" id="nv-overall" onclick="showV('overall')"><span>📊</span> Overall Summary</div>
+      <div class="ni" id="nv-search" onclick="showV('search')"><span>🔍</span> Search Person</div>
+      <div class="ni" id="nv-all" onclick="showV('all')"><span>📋</span> All Responses <span class="nc" id="tc">0</span></div>
+      <div class="ns" style="margin-top:12px">Form Type</div>
+      <div class="ni active" id="nv-admin" onclick="swF('Admin')"><span>🏢</span> Admin Team <span class="nc" id="ac2">0</span></div>
+      <div class="ni" id="nv-eng" onclick="swF('Engineer')"><span>🔧</span> Site Engineers <span class="nc" id="ec2">0</span></div>
+      <div class="sbb">
+        <button class="btn bp bs" onclick="loadD()">🔄 Refresh</button>
+        <button class="btn bo bs" onclick="showV('settings')">⚙️ Settings</button>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="mn" id="mn"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// CREDENTIALS — Change these passwords!
+// ══════════════════════════════════════════════════════
+const USERS = {
+  "admin":   "BD@2025",
+  "manager": "TNA#mgr",
+};
+
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+const S = {
+  api:  localStorage.getItem("bd_api")  || "",
+  af:   localStorage.getItem("bd_af")   || "",
+  ef:   localStorage.getItem("bd_ef")   || "",
+  form: "Admin",
+  view: "overall",
+  det:  null,
+  adm:  [],
+  eng:  [],
+};
+
+// ══════════════════════════════════════════════════════
+// LOGIN / LOGOUT
+// ══════════════════════════════════════════════════════
+function doLogin() {
+  const u = document.getElementById("lusr").value.trim();
+  const p = document.getElementById("lpwd").value;
+  if (USERS[u] && USERS[u] === p) {
+    sessionStorage.setItem("bd_auth", btoa(u + ":" + p));
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    init();
+  } else {
+    const e = document.getElementById("lerr");
+    e.style.display = "block";
+    document.getElementById("lpwd").value = "";
+    setTimeout(() => e.style.display = "none", 3000);
+  }
+}
+
+function doLogout() {
+  sessionStorage.removeItem("bd_auth");
+  document.getElementById("app").style.display = "none";
+  document.getElementById("loginScreen").style.display = "flex";
+  document.getElementById("lusr").value = "";
+  document.getElementById("lpwd").value = "";
+}
+
+function checkAuth() {
+  const token = sessionStorage.getItem("bd_auth");
+  if (token) {
+    try {
+      const [u, p] = atob(token).split(":");
+      if (USERS[u] && USERS[u] === p) return true;
+    } catch(e) {}
+  }
+  return false;
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+window.addEventListener("DOMContentLoaded", () => {
+  if (checkAuth()) {
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    init();
+  }
+});
+
+function init() {
+  rHdr();
+  if (S.api) loadD();
+  else { renderV(); }
+}
+
+// ══════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════
+async function loadD() {
+  if (!S.api) { renderV(); return; }
+  setM('<div style="text-align:center;padding:40px;color:var(--muted)">⏳ Loading...</div>');
+  try {
+    const [ar, er] = await Promise.all([
+      fetch(S.api + "?formType=Admin"),
+      fetch(S.api + "?formType=Engineer"),
+    ]);
+    S.adm = (await ar.json()).data || [];
+    S.eng = (await er.json()).data || [];
+  } catch(e) {
+    S.adm = []; S.eng = [];
+  }
+  document.getElementById("ac2").textContent = S.adm.length;
+  document.getElementById("ec2").textContent = S.eng.length;
+  document.getElementById("tc").textContent  = S.adm.length + S.eng.length;
+  renderV();
+}
+
+function cur() { return S.form === "Admin" ? S.adm : S.eng; }
+
+// ══════════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════════
+function showV(v) {
+  S.view = v; S.det = null;
+  ["overall","search","all","settings"].forEach(x =>
+    document.getElementById("nv-"+x)?.classList.toggle("active", x === v));
+  renderV();
+}
+
+function swF(f) {
+  S.form = f; S.det = null;
+  ["admin","eng"].forEach(x =>
+    document.getElementById("nv-"+x)?.classList.toggle("active",
+      (x === "admin" && f === "Admin") || (x === "eng" && f === "Engineer")));
+  renderV();
+}
+
+function renderV() {
+  if (S.det)              { rDet(S.det); return; }
+  if (S.view==="overall") { rOver(); return; }
+  if (S.view==="search")  { rSrch(); return; }
+  if (S.view==="settings"){ rSet(); return; }
+  rAll();
+}
+
+function setM(h) { document.getElementById("mn").innerHTML = h; }
+
+// ══════════════════════════════════════════════════════
+// HEADER
+// ══════════════════════════════════════════════════════
+function rHdr() {
+  const af = S.af, ef = S.ef;
+  document.getElementById("fbtns").innerHTML =
+    (af ? `<a href="${af}" target="_blank" class="fb fb-a">📋 Admin Form ↗</a>` : "") +
+    (ef ? `<a href="${ef}" target="_blank" class="fb fb-e">🔧 Engineer Form ↗</a>` : "");
+}
+
+// ══════════════════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════════════════
+function rSet() {
+  const ac=!!S.api, afc=!!S.af, efc=!!S.ef;
+  setM(`<div class="sw">
+    <div class="ttl">⚙️ Settings</div>
+
+    <div class="sc">
+      <div class="sh2"><div class="sht"><span class="si">🔗</span><div><div class="st">Apps Script Web App URL</div><div class="ss">Dashboard data fetch பண்ண</div></div></div>
+      <span class="pl2 ${ac?"pl-ok":"pl-no"}">${ac?"✓ Connected":"Not set"}</span></div>
+      <div class="sp">
+        <div class="fl"><span class="${ac?"cd":"dd"}"></span> Web App URL</div>
+        <div class="fr"><input id="i_api" type="text" placeholder="https://script.google.com/macros/s/AKfycb.../exec" value="${S.api}" class="${ac?"ok":""}"/>
+        <button class="btn bp bs" onclick="sv('api')">Save</button>
+        ${ac?`<button class="btn bd2 bs" onclick="rv('api')">Remove</button>`:""}</div>
+        <div class="fn">Apps Script → Deploy → New Deployment → Web App → Copy URL</div>
+      </div>
+    </div>
+
+    <div class="sc">
+      <div class="sh2"><div class="sht"><span class="si">🏢</span><div><div class="st">Admin Team Form Link</div><div class="ss">Admins-க்கு share பண்ண</div></div></div>
+      <span class="pl2 ${afc?"pl-ok":"pl-no"}">${afc?"✓ Connected":"Not set"}</span></div>
+      <div class="sp">
+        <div class="fl"><span class="${afc?"cd":"dd"}"></span> Admin Form URL</div>
+        <div class="fr"><input id="i_af" type="text" placeholder="https://docs.google.com/forms/d/e/..." value="${S.af}" class="${afc?"ok":""}"/>
+        <button class="btn bp bs" onclick="sv('af')">Save</button>
+        ${afc?`<button class="btn bd2 bs" onclick="rv('af')">Remove</button>`:""}</div>
+        <div class="fn">forms.google.com → Form → Send → 🔗 Link → Copy</div>
+        ${afc?`<a href="${S.af}" target="_blank" class="btn bg bs" style="display:inline-flex;align-items:center;gap:4px;text-decoration:none;margin-top:7px">↗ Open Admin Form</a>`:""}
+      </div>
+    </div>
+
+    <div class="sc">
+      <div class="sh2"><div class="sht"><span class="si">🔧</span><div><div class="st">Site Engineers Form Link</div><div class="ss">Engineers-க்கு share பண்ண</div></div></div>
+      <span class="pl2 ${efc?"pl-ok":"pl-no"}">${efc?"✓ Connected":"Not set"}</span></div>
+      <div class="sp">
+        <div class="fl"><span class="${efc?"cd":"dd"}"></span> Engineer Form URL</div>
+        <div class="fr"><input id="i_ef" type="text" placeholder="https://docs.google.com/forms/d/e/..." value="${S.ef}" class="${efc?"ok":""}"/>
+        <button class="btn bp bs" onclick="sv('ef')">Save</button>
+        ${efc?`<button class="btn bd2 bs" onclick="rv('ef')">Remove</button>`:""}</div>
+        <div class="fn">forms.google.com → Form → Send → 🔗 Link → Copy</div>
+        ${efc?`<a href="${S.ef}" target="_blank" class="btn bg bs" style="display:inline-flex;align-items:center;gap:4px;text-decoration:none;margin-top:7px">↗ Open Engineer Form</a>`:""}
+      </div>
+    </div>
+
+    <div class="sc">
+      <div class="sh2"><div class="sht"><span class="si">🔑</span><div><div class="st">Login Credentials</div><div class="ss">Dashboard password பார்க்க</div></div></div></div>
+      <div class="sp">
+        <div style="background:#fef3c7;border-radius:7px;padding:10px 13px;font-size:12px;color:#92400e;margin-bottom:10px">
+          ⚠️ Password change பண்ண index.html file-ல் USERS object update பண்ணணும், then Vercel-ல் redeploy பண்ணணும்.
+        </div>
+        <div style="font-size:12px;color:var(--muted)">Current users: <strong>${Object.keys(USERS).join(", ")}</strong></div>
+      </div>
+    </div>
+
+    <div class="sc">
+      <div class="sh2"><div class="sht"><span class="si">📊</span><div><div class="st">Connection Status</div></div></div></div>
+      <div class="sp">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;text-align:center">
+          <div><div style="font-size:18px;font-weight:700;color:${ac?"#16a34a":"#9ca3af"}">${ac?"✓":"○"}</div><div style="font-size:10px;color:var(--muted);margin-top:2px">API</div></div>
+          <div><div style="font-size:18px;font-weight:700;color:${afc?"#16a34a":"#9ca3af"}">${afc?"✓":"○"}</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Admin Form</div></div>
+          <div><div style="font-size:18px;font-weight:700;color:${efc?"#16a34a":"#9ca3af"}">${efc?"✓":"○"}</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Engineer Form</div></div>
+        </div>
+        ${ac?`<div style="text-align:center;margin-top:10px"><button class="btn bp bs" onclick="loadD();showV('overall')">🔄 Load Data & Open Dashboard</button></div>`:""}
+      </div>
+    </div>
+  </div>`);
+}
+
+function sv(t) {
+  const v = document.getElementById("i_"+t).value.trim();
+  if (!v) { alert("URL paste பண்ணுங்கள்!"); return; }
+  if (t==="api")      { S.api=v; localStorage.setItem("bd_api",v); }
+  else if (t==="af")  { S.af=v;  localStorage.setItem("bd_af",v);  }
+  else                { S.ef=v;  localStorage.setItem("bd_ef",v);  }
+  rHdr(); rSet();
+  if (t==="api") loadD();
+}
+
+function rv(t) {
+  if (!confirm("Remove பண்ணவா?")) return;
+  if (t==="api")      { S.api=""; localStorage.removeItem("bd_api"); }
+  else if (t==="af")  { S.af="";  localStorage.removeItem("bd_af");  }
+  else                { S.ef="";  localStorage.removeItem("bd_ef");  }
+  rHdr(); rSet();
+}
+
+// ══════════════════════════════════════════════════════
+// OVERALL SUMMARY
+// ══════════════════════════════════════════════════════
+function rOver() {
+  const d=cur(), lb=S.form==="Admin"?"Admin Team":"Site Engineers";
+  if (!d.length) { setM(emp("No "+lb+" responses yet")); return; }
+  const ynk={};
+  d.forEach(r=>Object.entries(r.responses||{}).forEach(([q,a])=>{
+    const s=String(a||"");
+    if(s.includes("Yes")||s.includes("No")||s.includes("Sometimes")||s.includes("ஆமாம்")||s.includes("இல்லை")||s.includes("சில")){
+      if(!ynk[q])ynk[q]={y:0,n:0,s:0,t:0};ynk[q].t++;
+      if(s.includes("Yes")||s.includes("ஆமாம்"))ynk[q].y++;
+      else if(s.includes("No")||s.includes("இல்லை"))ynk[q].n++;
+      else ynk[q].s++;
+    }
+  }));
+  const tm={};
+  d.forEach(r=>["Priority Topic #1","Priority Topic #2","Priority Topic #3"].forEach(k=>{
+    const v=(r.responses[k]||"").trim(); if(v)tm[v]=(tm[v]||0)+1;
+  }));
+  const tt=Object.entries(tm).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const fm={};
+  d.forEach(r=>{const fk=Object.keys(r.responses||{}).find(k=>k.includes("Training Format"));
+    if(fk)(r.responses[fk]||"").split(",").forEach(v=>{const t=v.trim();if(t)fm[t]=(fm[t]||0)+1;});});
+  const now=new Date();
+  const tm2=d.filter(r=>{const x=new Date(r.timestamp);return x.getMonth()===now.getMonth()&&x.getFullYear()===now.getFullYear();}).length;
+  const aye=Object.values(ynk),avg=aye.length?Math.round(aye.reduce((s,v)=>s+Math.round(v.y/v.t*100),0)/aye.length):0;
+  let h=`<div class="ttl">📊 Overall Summary — ${lb} <span style="font-weight:400;font-size:12px;color:var(--muted)">(${d.length})</span></div>
+  <div class="sg">
+    <div class="sk"><div class="sl">Total Responses</div><div class="sv">${d.length}</div></div>
+    <div class="sk"><div class="sl">This Month</div><div class="sv">${tm2}</div><div class="ssb">${now.toLocaleString("default",{month:"long"})}</div></div>
+    <div class="sk"><div class="sl">Avg Training Gap</div><div class="sv">${avg}%</div><div class="ssb">saying Yes</div></div>
+  </div><div class="sumg">`;
+  const qe=Object.entries(ynk);
+  if(qe.length){
+    h+=`<div class="sumc"><h4>Training Need Responses (Yes / No / Sometimes)</h4>`;
+    qe.forEach(([q,c])=>{
+      const sh=q.length>46?q.slice(0,43)+"…":q,yp=Math.round(c.y/c.t*100),np=Math.round(c.n/c.t*100),sp=Math.round(c.s/c.t*100);
+      h+=`<div style="margin-bottom:9px"><div style="font-size:10px;margin-bottom:2px;color:var(--text)" title="${q}">${sh}</div>
+      <div class="br"><div class="bl" style="color:var(--yes-t);width:38px">Yes ${yp}%</div><div class="bt"><div class="bf y" style="width:${yp}%"></div></div></div>
+      <div class="br"><div class="bl" style="color:var(--no-t);width:38px">No ${np}%</div><div class="bt"><div class="bf n" style="width:${np}%"></div></div></div>
+      <div class="br"><div class="bl" style="color:var(--some-t);width:56px">Sometimes ${sp}%</div><div class="bt"><div class="bf s" style="width:${sp}%"></div></div></div></div>`;
+    });
+    h+=`</div>`;
+  }
+  if(tt.length){
+    h+=`<div class="sumc"><h4>🏆 Top Priority Topics</h4>`;
+    tt.forEach(([t,c],i)=>{
+      const p=Math.round(c/d.length*100);
+      h+=`<div class="br"><div class="bl" title="${t}">${i+1}. ${t.length>16?t.slice(0,14)+"…":t}</div><div class="bt"><div class="bf y" style="width:${p}%"></div></div><div class="bp2">${c}</div></div>`;
+    });
+    h+=`</div>`;
+  }
+  if(Object.keys(fm).length){
+    h+=`<div class="sumc"><h4>📅 Preferred Training Format</h4>`;
+    const mx=Math.max(...Object.values(fm));
+    Object.entries(fm).sort((a,b)=>b[1]-a[1]).forEach(([f,c])=>{
+      h+=`<div class="br"><div class="bl">${f.length>16?f.slice(0,14)+"…":f}</div><div class="bt"><div class="bf" style="width:${Math.round(c/mx*100)}%;background:var(--primary)"></div></div><div class="bp2">${c}</div></div>`;
+    });
+    h+=`</div>`;
+  }
+  h+=`</div>`; setM(h);
+}
+
+// ══════════════════════════════════════════════════════
+// SEARCH
+// ══════════════════════════════════════════════════════
+function rSrch(res,q){
+  const lb=S.form==="Admin"?"Admin Team":"Site Engineers";
+  let h=`<div class="ttl">🔍 Search — ${lb}</div>
+  <div class="srch">
+    <input id="si" type="text" placeholder="Name அல்லது Email search…" value="${q||""}" onkeydown="if(event.key==='Enter')doS()"/>
+    <button class="btn bp bs" onclick="doS()">Search</button>
+    <button class="btn bd2 bs" onclick="rSrch()">Clear</button>
+  </div>`;
+  if(res===undefined) h+=`<div class="emp"><div class="ic">🔍</div><p>Name அல்லது Email type பண்ணி Search பண்ணுங்கள்</p></div>`;
+  else if(!res.length) h+=`<div class="emp"><div class="ic">😕</div><p>"${q}" — No results found</p></div>`;
+  else { h+=`<div style="font-size:11px;color:var(--muted);margin-bottom:8px">${res.length} result(s) for "${q}"</div>`;res.forEach(r=>{h+=rRow(r);}); }
+  setM(h);
+  if(q) setTimeout(()=>document.getElementById("si")?.focus(),50);
+}
+
+function doS(){
+  const q=document.getElementById("si").value.trim().toLowerCase();
+  if(!q){rSrch();return;}
+  const res=cur().filter(r=>(r.email||"").toLowerCase().includes(q)||(r.responses["உங்கள் பெயர் (Your Name)"]||"").toLowerCase().includes(q));
+  rSrch(res,q);
+}
+
+// ══════════════════════════════════════════════════════
+// ALL RESPONSES TABLE
+// ══════════════════════════════════════════════════════
+function rAll(){
+  const d=cur(),lb=S.form==="Admin"?"Admin Team":"Site Engineers";
+  if(!d.length){setM(emp("No "+lb+" responses yet"));return;}
+  let h=`<div class="ttl">📋 All Responses — ${lb} <span style="font-weight:400;font-size:11px;color:var(--muted)">(${d.length})</span></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Location</th><th>Month</th><th>Date</th><th></th></tr></thead><tbody>`;
+  d.forEach((r,i)=>{
+    const nm=r.responses["உங்கள் பெயர் (Your Name)"]||"—",
+          loc=r.responses["Franchise Location / Branch"]||r.responses["Franchise Location / Site"]||"—",
+          mon=r.responses["Month (e.g. June 2025)"]||"—",
+          dt=new Date(r.timestamp).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+    h+=`<tr><td style="color:var(--muted)">${i+1}</td><td style="font-weight:600">${nm}</td><td style="color:var(--muted)">${r.email||"—"}</td><td>${loc}</td><td>${mon}</td><td>${dt}</td><td><button class="btn bp bs" onclick="vDet(${i})">View</button></td></tr>`;
+  });
+  h+=`</tbody></table></div>`; setM(h);
+}
+
+// ══════════════════════════════════════════════════════
+// INDIVIDUAL RESPONSE
+// ══════════════════════════════════════════════════════
+function vDet(i){S.det={...cur()[i],_i:i};rDet(S.det);}
+
+function rDet(r){
+  const nm=r.responses["உங்கள் பெயர் (Your Name)"]||"Unknown",
+        loc=r.responses["Franchise Location / Branch"]||r.responses["Franchise Location / Site"]||"",
+        mon=r.responses["Month (e.g. June 2025)"]||"",
+        dt=new Date(r.timestamp).toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"}),
+        init=nm.split(" ").slice(0,2).map(w=>w[0]||"").join("").toUpperCase()||"?";
+  const sm={"franchise office work":"General","site work":"General","topic-ல் training":"General","technical skill":"General","customer handling":"General","technical problems":"General","Building Doctor products":"Product Knowledge","Waterproofing":"Product Knowledge","Crack repair":"Product Knowledge","BD product features":"Product Knowledge","Product mixing":"Product Knowledge","Customer enquiry":"Customer Handling","Customer complaint":"Customer Handling","Customer communication":"Customer Handling","correct product":"Customer Handling","Technical solution":"Customer Handling","Site visit":"Customer Handling","CRM":"Office/Site","Service reporting":"Office/Site","Franchise office management":"Office/Site","Service coordination":"Office/Site","Site inspection":"Office/Site","Leakage source":"Office/Site","construction stage":"Office/Site","Customer site problem":"Office/Site","Practical demonstration":"Practical","Sales support":"Sales","lead conversion":"Sales","Product presentation":"Sales","confidence":"Sales","Priority Topic":"Priority Topics","Others":"Priority Topics","Training Format":"Format","Month":"Info","Franchise Location":"Info","Name":"Info"};
+  const grp={};
+  Object.entries(r.responses||{}).forEach(([q,a])=>{
+    if(!a)return;let s="Other";
+    for(const[k,v]of Object.entries(sm)){if(q.includes(k)){s=v;break;}}
+    if(!grp[s])grp[s]=[];grp[s].push({q,a});
+  });
+  let h=`<div class="bk" onclick="bk()">← Back</div>
+  <div class="rc"><div class="rh">
+    <div class="av">${init}</div>
+    <div><div class="rn">${nm}</div><div class="rm">${r.email||""} · ${loc} · ${mon}</div><div class="rm">Submitted: ${dt}</div></div>
+    <div class="rb">${S.form}</div>
+  </div><div class="rbdy">`;
+  Object.entries(grp).forEach(([sec,items])=>{
+    if(!items.length)return;
+    h+=`<div class="qi"><div class="qs">${sec}</div>`;
+    items.forEach(({q,a})=>{
+      const as=Array.isArray(a)?a.join(", "):String(a||"");
+      let rd=as;
+      if(as.includes("Yes")||as.includes("ஆமாம்"))        rd=`<span class="bg2 by">✓ Yes</span>`;
+      else if(as.includes("No")||as.includes("இல்லை"))    rd=`<span class="bg2 bn">✗ No</span>`;
+      else if(as.includes("Sometimes")||as.includes("சில"))rd=`<span class="bg2 bso">~ Sometimes</span>`;
+      else if(q.includes("Training Format"))               rd=as.split(",").map(f=>`<span class="fp">${f.trim()}</span>`).join("");
+      else if(q.includes("Priority")||q.includes("Others"))rd=`<span class="pt">${as}</span>`;
+      h+=`<div class="qq">${q}</div><div class="qa">${rd}</div>`;
+    });
+    h+=`</div>`;
+  });
+  h+=`</div></div>`; setM(h);
+}
+
+function bk(){S.det=null;S.view==="search"?rSrch():rAll();}
+
+function rRow(r){
+  const i=cur().indexOf(r),nm=r.responses["உங்கள் பெயர் (Your Name)"]||"Unknown",
+        loc=r.responses["Franchise Location / Branch"]||r.responses["Franchise Location / Site"]||"—",
+        dt=new Date(r.timestamp).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}),
+        init=nm.split(" ").slice(0,2).map(w=>w[0]||"").join("").toUpperCase()||"?";
+  return `<div class="rc" style="margin-bottom:8px;cursor:pointer" onclick="vDet(${i})">
+    <div class="rh" style="padding:9px 12px">
+      <div class="av" style="width:30px;height:30px;font-size:12px">${init}</div>
+      <div><div class="rn" style="font-size:12px">${nm}</div><div class="rm">${r.email||""} · ${loc} · ${dt}</div></div>
+      <div style="margin-left:auto;font-size:11px;opacity:.7">View →</div>
+    </div>
+  </div>`;
+}
+
+function emp(msg){
+  return `<div class="emp"><div class="ic">📭</div><p>${msg}</p>
+  <p style="font-size:11px;margin-top:5px">Form submit ஆனதும் automatically appear ஆகும்.</p>
+  <button class="btn bo bs" style="margin-top:9px" onclick="showV('settings')">⚙️ Settings</button></div>`;
+}
+</script>
+</body>
+</html>
